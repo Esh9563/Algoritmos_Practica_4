@@ -352,4 +352,28 @@ public class ListaCircularDoble<T>
             }
         }
     }
+
+    public boolean estaVacia()
+    {
+        return inicio == null;
+    }
+
+    public int getTamano()
+    {
+        if (inicio == null)
+        {
+            return 0;
+        }
+
+        int cont = 0;
+
+        NodoDoble<T> r = inicio;
+        do
+        {
+            cont++;
+            r = r.getSig();
+        } while (r != inicio);
+
+        return cont;
+    }
 }
