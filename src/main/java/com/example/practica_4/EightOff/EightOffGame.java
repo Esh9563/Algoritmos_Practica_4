@@ -69,4 +69,28 @@ public class EightOffGame
             reservas[i] = mazo.obtenerUnaCarta();
         }
     }
+
+    public boolean moverTableauATableau(int origen, int destino)
+    {
+        CartaInglesa carta = tableaus[origen].getUltimo();
+
+        // El tableau esta vacia, se puede mover
+        if (tableaus[destino].estaVacia())
+        {
+            tableaus[origen].eliminaFinal();
+            tableaus[destino].insertaFin(carta);
+            historial.insertaFin(new Movimiento(TipoZona.TABLEAU, origen, TipoZona.TABLEAU, destino, carta));
+            return true;
+        }
+
+        CartaInglesa destinoCarta = tableaus[destino].getUltimo();
+        if (destinoCarta.tieneElMismoPalo(carta.getPalo()) && destinoCarta.getValorBajo() == carta.getValorBajo() + 1)
+        {
+            tableaus[origen].eliminaFinal();
+            tableaus[destino].insertaFin(carta);
+            historial.insertaFin(new Movimiento(TipoZona.TABLEAU, origen, TipoZona.TABLEAU, destino, carta));
+            return true;
+        }
+        return false;
+    }
 }
