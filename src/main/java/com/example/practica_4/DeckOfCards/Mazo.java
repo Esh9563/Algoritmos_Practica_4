@@ -5,46 +5,39 @@ package com.example.practica_4.DeckOfCards;
  * @author (Cecilia Curlango Rosas)
  * @version (2025-2)
  */
-import java.util.ArrayList;
-import java.util.Collections;
+import com.example.practica_4.Estructuras.ListaCircularDoble;
+
+import java.util.Random;
 
 public class Mazo {
-    private ArrayList<CartaInglesa> cartas = new ArrayList<>();
+    private ListaCircularDoble<CartaInglesa> cartas;
+    private Random random;;
 
     public Mazo() {
-        llenar(); // crea todas las cartas, excluyendo Jokers
-        mezclar();
-    }
-
-    /**
-     * Obtiene todas las cartas del mazo.
-     * @return
-     */
-    public ArrayList<CartaInglesa> getCartas() {
-        return cartas;
+        this.cartas = new ListaCircularDoble<>();
+        this.random = new Random();
+        llenar();
     }
 
     public CartaInglesa obtenerUnaCarta() {
-        if (cartas.size() > 0) {
-            return cartas.remove(0);
+        if (cartas.estaVacia())
+        {
+            return null;
         }
-        return null;
-    }
-    private void mezclar() {
-        Collections.shuffle(cartas);
+
+        int indiceAleatorio = random.nextInt(cartas.getTamano());
+
+        return cartas.eliminaPosicion(indiceAleatorio);
     }
 
     private void llenar() {
         for (int i = 2; i <=14 ; i++) {
             for (Palo palo : Palo.values()) {
                 CartaInglesa c = new CartaInglesa(i,palo, palo.getColor());
-                cartas.add(c);
+                c.makeFaceUp();
+                cartas.insertaFinal(c);
             }
         }
-    }
-
-    public void ordenar() {
-        Collections.sort(cartas);
     }
 
     @Override
