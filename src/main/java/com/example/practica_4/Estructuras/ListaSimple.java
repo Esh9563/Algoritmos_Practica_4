@@ -3,6 +3,7 @@ package com.example.practica_4.Estructuras;
 public class ListaSimple<T>
 {
     private Nodo<T> inicio;
+    private int tamano;
 
     public ListaSimple()
     {
@@ -80,4 +81,29 @@ public class ListaSimple<T>
 
         return dato;
     }
+
+    public int getTamano()
+    {
+        int cont = 0;
+
+        Nodo<T> r = inicio;
+
+        while (r != null)
+        {
+            cont++;
+            r = r.getSig();
+        }
+        return cont;
+    }
+
+    public boolean estaVacia()
+    {
+        return inicio == null;
+    }
+
+    public void limpiar()
+    {
+        inicio = null;
+    }
+
 }
