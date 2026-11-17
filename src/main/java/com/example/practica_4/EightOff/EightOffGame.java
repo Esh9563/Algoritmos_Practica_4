@@ -29,5 +29,44 @@ public class EightOffGame
         }
 
         historial = new ListaSimple<>();
+
+        iniciarJuego();
+    }
+
+    public void iniciarJuego()
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            tableaus[i].limpiar();
+            reservas[i] = null;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            fundaciones[i].limpiar();
+        }
+
+        historial.limpiar();
+
+        Mazo mazo = new Mazo();
+
+        // 48 cartas repartidas en los 8 tableaus (6 cartas cada uno)
+        for (int i = 0; i < 6; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                CartaInglesa carta = mazo.obtenerUnaCarta();
+                if (carta != null)
+                {
+                    tableaus[j].insertaFin(carta);
+                }
+            }
+        }
+
+        // 4 cartas restantes van a las primeras 4 reservas
+        for (int i = 0; i < 4; i++)
+        {
+            reservas[i] = mazo.obtenerUnaCarta();
+        }
     }
 }
