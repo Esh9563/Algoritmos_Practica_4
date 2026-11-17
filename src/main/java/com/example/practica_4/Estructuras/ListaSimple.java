@@ -106,4 +106,43 @@ public class ListaSimple<T>
         inicio = null;
     }
 
+    public T getUltimo()
+    {
+        if (estaVacia())
+        {
+            return null;
+        }
+
+        Nodo<T> r = inicio;
+
+        while (r.getSig() != null)
+        {
+            r = r.getSig();
+        }
+        return r.getInfo();
+    }
+
+    public T obtener(int pos)
+    {
+        if (inicio == null || pos < 0)
+        {
+            return null;
+        }
+
+        int indice = 0;
+        Nodo<T> r = inicio;
+
+        while (r != null)
+        {
+            if (indice == pos)
+            {
+                return r.getInfo();
+            }
+
+            r = r.getSig();
+            indice++;
+        }
+
+        return null;
+    }
 }
