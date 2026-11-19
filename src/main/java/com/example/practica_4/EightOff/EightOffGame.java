@@ -74,7 +74,6 @@ public class EightOffGame
     {
         CartaInglesa carta = tableaus[origen].getUltimo();
 
-        // El tableau esta vacia, se puede mover
         if (tableaus[destino].estaVacia())
         {
             tableaus[origen].eliminaFinal();
@@ -89,6 +88,38 @@ public class EightOffGame
             tableaus[origen].eliminaFinal();
             tableaus[destino].insertaFin(carta);
             historial.insertaFin(new Movimiento(TipoZona.TABLEAU, origen, TipoZona.TABLEAU, destino, carta));
+            return true;
+        }
+        return false;
+    }
+
+    public boolean moverTableauAReserva(int tIdx, int rIdx)
+    {
+        CartaInglesa carta = tableaus[tIdx].eliminaFinal();
+        reservas[rIdx] = carta;
+        historial.insertaFin(new Movimiento(TipoZona.TABLEAU, tIdx, TipoZona.RESERVA, rIdx, carta));
+        return true;
+    }
+
+    public boolean moverReservaATableau(int rIdx, int tIdx)
+    {
+        CartaInglesa carta = reservas[rIdx];
+
+        if (tableaus[tIdx].estaVacia())
+        {
+            reservas[rIdx] = null;
+            tableaus[tIdx].insertaFin(carta);
+            historial.insertaFin(new Movimiento(TipoZona.RESERVA, rIdx, TipoZona.TABLEAU, tIdx, carta));
+            return true;
+        }
+
+        CartaInglesa dest = tableaus[tIdx].getUltimo();
+
+        if (dest.tieneElMismoPalo(carta.getPalo()) && dest.getValorBajo() == carta.getValorBajo() + 1)
+        {
+            reservas[rIdx] = null;
+            tableaus[tIdx].insertaFin(carta);
+            historial.insertaFin(new Movimiento(TipoZona.RESERVA, rIdx, TipoZona.TABLEAU, tIdx, carta));
             return true;
         }
         return false;
