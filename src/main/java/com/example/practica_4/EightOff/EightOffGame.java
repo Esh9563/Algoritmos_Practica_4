@@ -101,6 +101,20 @@ public class EightOffGame
         return true;
     }
 
+    public boolean moverTableauAFundacion(int tIdx, int fIdx)
+    {
+        CartaInglesa carta = tableaus[tIdx].getUltimo();
+
+        if (puedeIrAFundacion(carta, fIdx))
+        {
+            tableaus[tIdx].eliminaFinal();
+            fundaciones[fIdx].insertaFin(carta);
+            historial.insertaFin(new Movimiento(TipoZona.TABLEAU, tIdx, TipoZona.FUNDACION, fIdx, carta));
+            return true;
+        }
+        return false;
+    }
+
     public boolean moverReservaATableau(int rIdx, int tIdx)
     {
         CartaInglesa carta = reservas[rIdx];
@@ -125,11 +139,24 @@ public class EightOffGame
         return false;
     }
 
+    public boolean moverReservaAFundacion(int rIdx, int fIdx)
+    {
+        CartaInglesa carta = reservas[rIdx];
+
+        if (puedeIrAFundacion(carta, fIdx))
+        {
+            reservas[rIdx] = null;
+            fundaciones[fIdx].insertaFin(carta);
+            historial.insertaFin(new Movimiento(TipoZona.RESERVA, rIdx, TipoZona.FUNDACION, fIdx, carta));
+            return true;
+        }
+        return false;
+    }
+
     private boolean puedeIrAFundacion(CartaInglesa carta, int fIdx)
     {
         if (fundaciones[fIdx].estaVacia())
         {
-            // El As inicia la fundación (valorBajo == 1)
             return carta.getValorBajo() == 1;
         }
 
