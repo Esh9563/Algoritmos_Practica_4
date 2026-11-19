@@ -124,4 +124,17 @@ public class EightOffGame
         }
         return false;
     }
+
+    private boolean puedeIrAFundacion(CartaInglesa carta, int fIdx)
+    {
+        if (fundaciones[fIdx].estaVacia())
+        {
+            // El As inicia la fundación (valorBajo == 1)
+            return carta.getValorBajo() == 1;
+        }
+
+        CartaInglesa cima = fundaciones[fIdx].getUltimo();
+
+        return cima.tieneElMismoPalo(carta.getPalo()) && carta.getValorBajo() == cima.getValorBajo() + 1;
+    }
 }
