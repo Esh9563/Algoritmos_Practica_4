@@ -164,4 +164,41 @@ public class EightOffGame
 
         return cima.tieneElMismoPalo(carta.getPalo()) && carta.getValorBajo() == cima.getValorBajo() + 1;
     }
+
+    public boolean deshacer()
+    {
+        if (historial.estaVacia())
+        {
+            return false;
+        }
+
+        Movimiento mov = historial.eliminaFinal();
+        CartaInglesa carta = (CartaInglesa) mov.getCarta();
+
+        // 1. Quitar de destino
+        if (mov.getDestinoTipo() == TipoZona.TABLEAU)
+        {
+            tableaus[mov.getDestinoIndice()].eliminaFinal();
+        }
+        else if (mov.getDestinoTipo() == TipoZona.RESERVA)
+        {
+            reservas[mov.getDestinoIndice()] = null;
+        }
+        else if (mov.getDestinoTipo() == TipoZona.FUNDACION)
+        {
+            fundaciones[mov.getDestinoIndice()].eliminaFinal();
+        }
+
+        // 2. Reingresar en origen
+        if (mov.getOrigenTipo() == TipoZona.TABLEAU)
+        {
+            tableaus[mov.getOrigenIndice()].insertaFin(carta);
+        }
+        else if (mov.getOrigenTipo() == TipoZona.RESERVA)
+        {
+            reservas[mov.getOrigenIndice()] = carta;
+        }
+        return true;
+    }
+
 }
