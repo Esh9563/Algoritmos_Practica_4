@@ -267,4 +267,70 @@ public class EightOffGame
         }
         return null;
     }
+
+    public boolean hayMovimientosDisponibles()
+    {
+        if (obtenerPista() != null)
+        {
+            return true;
+        }
+
+        boolean hayReservaLibre = false;
+
+        for (int i = 0; i < 8; i++)
+        {
+            if (reservas[i] == null)
+            {
+                hayReservaLibre = true;
+                break;
+            }
+        }
+
+        if (hayReservaLibre)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                if (!tableaus[i].estaVacia())
+                {
+                    return true;
+                }
+            }
+        }
+
+        for (int r = 0; r < 8; r++)
+        {
+            CartaInglesa cr = reservas[r];
+            if (cr != null)
+            {
+                for (int t = 0; t < 8; t++)
+                {
+                    if (tableaus[t].estaVacia())
+                    {
+                        return true;
+                    }
+
+                    CartaInglesa ct = tableaus[t].getUltimo();
+
+                    if (ct.tieneElMismoPalo(cr.getPalo()) && ct.getValorBajo() == cr.getValorBajo() + 1)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean esVictoria()
+    {
+        for (int f = 0; f < 4; f++)
+        {
+            if (fundaciones[f].getTamano() != 13)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
