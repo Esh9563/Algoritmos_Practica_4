@@ -201,4 +201,70 @@ public class EightOffGame
         return true;
     }
 
+    public Movimiento obtenerPista()
+    {
+        // Prioridad 1: Movimientos a fundaciones
+        for (int t = 0; t < 8; t++)
+        {
+            if (!tableaus[t].estaVacia())
+            {
+                CartaInglesa c = tableaus[t].getUltimo();
+
+                for (int f = 0; f < 4; f++)
+                {
+                    if (puedeIrAFundacion(c, f))
+                    {
+                        return new Movimiento(TipoZona.TABLEAU, t, TipoZona.FUNDACION, f, c);
+                    }
+                }
+            }
+        }
+
+        for (int r = 0; r < 8; r++)
+        {
+            if (reservas[r] != null)
+            {
+                CartaInglesa c = reservas[r];
+
+                for (int f = 0; f < 4; f++)
+                {
+                    if (puedeIrAFundacion(c, f))
+                    {
+                        return new Movimiento(TipoZona.RESERVA, r, TipoZona.FUNDACION, f, c);
+                    }
+                }
+            }
+        }
+
+        // Prioridad 2: Movimiento entre tableaus
+        for (int o = 0; o < 8; o++)
+        {
+            if (tableaus[o].estaVacia())
+            {
+                continue;
+            }
+            CartaInglesa c = tableaus[o].getUltimo();
+
+            for (int d = 0; d < 8; d++)
+            {
+                if (o == d)
+                {
+                    continue;
+                }
+
+                if (tableaus[d].estaVacia())
+                {
+                    return new Movimiento(TipoZona.TABLEAU, o, TipoZona.TABLEAU, d, c);
+                }
+
+                CartaInglesa topDest = tableaus[d].getUltimo();
+
+                if (topDest.tieneElMismoPalo(c.getPalo()) && topDest.getValorBajo() == c.getValorBajo() + 1)
+                {
+                    return new Movimiento(TipoZona.TABLEAU, o, TipoZona.TABLEAU, d, c);
+                }
+            }
+        }
+        return null;
+    }
 }
