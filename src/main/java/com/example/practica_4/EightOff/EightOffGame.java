@@ -165,6 +165,49 @@ public class EightOffGame
         return cima.tieneElMismoPalo(carta.getPalo()) && carta.getValorBajo() == cima.getValorBajo() + 1;
     }
 
+    // Cuántas cartas desde la cima se pueden mover juntas (mismo palo, descendentes)
+    public int cartasMovibles(int origen)
+    {
+        ListaSimple<CartaInglesa> col = tableaus[origen];
+        int total = col.getTamano();
+
+        if (total == 0)
+        {
+            return 0;
+        }
+
+        int n = 1;
+        while (n < total)
+        {
+            CartaInglesa encima = col.obtener(total - n);
+            CartaInglesa debajo = col.obtener(total - 1 - n);
+
+            if (debajo.tieneElMismoPalo(encima.getPalo()) && debajo.getValorBajo() == encima.getValorBajo() + 1)
+            {
+                n++;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return Math.min(n, reservasLibres() + 1);
+    }
+
+    private int reservasLibres()
+    {
+        int libres = 0;
+        for (int i = 0; i < 8; i++)
+        {
+            if (reservas[i] == null)
+            {
+                libres++;
+            }
+        }
+        return libres;
+    }
+
+
     public boolean deshacer()
     {
         if (historial.estaVacia())
@@ -203,7 +246,7 @@ public class EightOffGame
 
     public Movimiento obtenerPista()
     {
-        // Prioridad 1: Movimientos a fundaciones
+        // Prioridad 1: A Fundaciones
         for (int t = 0; t < 8; t++)
         {
             if (!tableaus[t].estaVacia())
@@ -236,7 +279,7 @@ public class EightOffGame
             }
         }
 
-        // Prioridad 2: Movimiento entre tableaus
+        // Prioridad 2: Entre Tableaus
         for (int o = 0; o < 8; o++)
         {
             if (tableaus[o].estaVacia())
@@ -332,5 +375,20 @@ public class EightOffGame
         }
 
         return true;
+    }
+
+    public ListaSimple<CartaInglesa> getTableau(int idx)
+    {
+        return tableaus[idx];
+    }
+
+    public CartaInglesa getReserva(int idx)
+    {
+        return reservas[idx];
+    }
+
+    public ListaSimple<CartaInglesa> getFundacion(int idx)
+    {
+        return fundaciones[idx];
     }
 }
