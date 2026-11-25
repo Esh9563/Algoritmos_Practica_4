@@ -1,6 +1,10 @@
 package com.example.practica_4.GUI;
 
+import com.example.practica_4.DeckOfCards.CartaInglesa;
+import com.example.practica_4.Estructuras.ListaSimple;
 import com.example.practica_4.EightOff.EightOffGame;
+import com.example.practica_4.EightOff.Movimiento;
+import com.example.practica_4.EightOff.TipoZona;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -15,11 +19,18 @@ public class EightOffGUI extends Application
 {
     private EightOffGame juego;
 
+    private int zonaSeleccionada = -1;
+    private int indiceSeleccionado = -1;
+
     private VBox panelFundacionesIzquierda;
     private HBox panelReservasArriba;
     private HBox panelTableausCentro;
     private Label lblEstado;
 
+    private Movimiento pistaActual = null;
+
+    private final double CARTA_ANCHO = 88;
+    private final double CARTA_ALTO = 118;
 
     @Override
     public void start(Stage primaryStage)
@@ -74,10 +85,115 @@ public class EightOffGUI extends Application
         contCentro.getChildren().addAll(panelReservasArriba, panelTableausCentro);
         raiz.setCenter(contCentro);
 
+        renderizarTableaus();
+
         Scene escena = new Scene(raiz, 980, 720);
         primaryStage.setTitle("Eight Off Solitaire");
         primaryStage.setScene(escena);
         primaryStage.show();
+    }
+
+    private void renderizarTableaus()
+    {
+        panelTableausCentro.getChildren().clear();
+        for (int col = 0; col < 8; col++) {
+            final int tIdx = col;
+            VBox colVisual = new VBox(-75);
+            colVisual.setAlignment(Pos.TOP_CENTER);
+            colVisual.setPrefWidth(CARTA_ANCHO);
+
+            ListaSimple<CartaInglesa> columna = juego.getTableau(col);
+
+            if (columna.estaVacia() || columna.getTamano() == 0)
+            {
+                Button btnVacio = new Button("");
+                btnVacio.setPrefSize(CARTA_ANCHO, CARTA_ALTO);
+                boolean seleccionada = (zonaSeleccionada == TipoZona.TABLEAU && indiceSeleccionado == tIdx);
+                btnVacio.setStyle(estiloCasillaReservaVacia(seleccionada));
+                colVisual.getChildren().add(btnVacio);
+            }
+            else
+            {
+                int total = columna.getTamano();
+                for (int pos = 0; pos < total; pos++)
+                {
+                    CartaInglesa carta = columna.obtener(pos);
+                    if (carta == null)
+                    {
+                        continue;
+                    }
+
+                    boolean esCima = (pos == total - 1);
+
+                    Button btnCarta = new Button(formatoTextoCarta(carta));
+                    btnCarta.setPrefSize(CARTA_ANCHO, CARTA_ALTO);
+                    btnCarta.setMinSize(CARTA_ANCHO, CARTA_ALTO);
+
+                    boolean seleccionada = (esCima && zonaSeleccionada == TipoZona.TABLEAU && indiceSeleccionado == tIdx);
+                    boolean esPista = (esCima && pistaActual != null &&
+                            pistaActual.getOrigenTipo() == TipoZona.TABLEAU &&
+                            pistaActual.getOrigenIndice() == tIdx);
+
+                    btnCarta.setStyle(estiloCarta(carta, seleccionada, esPista));
+
+                    colVisual.getChildren().add(btnCarta);
+                }
+            }
+            panelTableausCentro.getChildren().add(colVisual);
+        }
+    }
+
+    private String formatoTextoCarta(CartaInglesa c)
+    {
+        String val;
+        switch (c.getValor())
+        {
+            case 14:
+                val = "A";
+                break;
+            case 11:
+                val = "J";
+                break;
+            case 12:
+                val = "Q";
+                break;
+            case 13:
+                val = "K";
+                break;
+            default:
+                val = String.valueOf(c.getValor());
+                break;
+        }
+
+        return val + " " + c.getPalo().getFigura();
+    }
+
+    private String estiloCarta(CartaInglesa c, boolean seleccionada, boolean esPista)
+    {
+        String colorTexto = c.getColor().equalsIgnoreCase("rojo") ? "#d32f2f" : "#1a1a1a";
+        String borde = "-fx-border-color: #8c8c8c; -fx-border-width: 1.5px;";
+
+        if (seleccionada)
+        {
+            borde = "-fx-border-color: #00bcd4; -fx-border-width: 3.5px;"; // Resaltado azul cian
+        }
+        else if (esPista)
+        {
+            borde = "-fx-border-color: #ffeb3b; -fx-border-width: 3.5px;"; // Resaltado amarillo pista
+        }
+
+        return "-fx-opacity: 1; -fx-padding: 6 8 6 8; " + "-fx-background-color: #ffffff; -fx-text-fill: "
+                + colorTexto + "; " + "-fx-font-weight: bold; -fx-font-size: 20px; -fx-background-radius: 8px; " +
+                "-fx-border-radius: 8px; " + borde + "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 3, 0, 1, 2);";
+    }
+
+    private String estiloCasillaReservaVacia(boolean seleccionada)
+    {
+        String borde = seleccionada ? "-fx-border-color: #00bcd4; -fx-border-width: 2.5px;"
+                : "-fx-border-color: rgba(255,255,255,0.7); -fx-border-width: 2px;";
+
+        return "-fx-background-color: rgba(255, 255, 255, 0.08); -fx-background-radius: 8px; " + "-fx-border-radius: 8px; "
+                + borde;
     }
 
     public static void main(String[] args)
