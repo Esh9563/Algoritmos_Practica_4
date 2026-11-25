@@ -85,6 +85,7 @@ public class EightOffGUI extends Application
         contCentro.getChildren().addAll(panelReservasArriba, panelTableausCentro);
         raiz.setCenter(contCentro);
 
+        renderizarFundaciones();
         renderizarTableaus();
 
         Scene escena = new Scene(raiz, 980, 720);
@@ -92,6 +93,38 @@ public class EightOffGUI extends Application
         primaryStage.setScene(escena);
         primaryStage.show();
     }
+
+    private void renderizarFundaciones()
+    {
+        panelFundacionesIzquierda.getChildren().clear();
+
+        for (int i = 0; i < 4; i++)
+        {
+            int idx = i;
+            ListaSimple<CartaInglesa> fund = juego.getFundacion(i);
+            Button btn = new Button();
+            btn.setPrefSize(CARTA_ANCHO, CARTA_ALTO);
+
+            boolean destinoPista = (pistaActual != null &&
+                    pistaActual.getDestinoTipo() == TipoZona.FUNDACION &&
+                    pistaActual.getDestinoIndice() == idx);
+
+            if (fund.estaVacia())
+            {
+                btn.setText("♥ ♠\n♦ ♣");
+                btn.setStyle(estiloHuecoFundacionVacia(destinoPista));
+            }
+            else
+            {
+                CartaInglesa cima = fund.getUltimo();
+                btn.setText(formatoTextoCarta(cima));
+                btn.setStyle(estiloCarta(cima, false, destinoPista));
+            }
+
+            panelFundacionesIzquierda.getChildren().add(btn);
+        }
+    }
+
 
     private void renderizarTableaus()
     {
@@ -194,6 +227,15 @@ public class EightOffGUI extends Application
 
         return "-fx-background-color: rgba(255, 255, 255, 0.08); -fx-background-radius: 8px; " + "-fx-border-radius: 8px; "
                 + borde;
+    }
+
+    private String estiloHuecoFundacionVacia(boolean esPista)
+    {
+        String borde = esPista ? "-fx-border-color: #ffeb3b; -fx-border-width: 2.5px;"
+                : "-fx-border-color: rgba(255, 255, 255, 0.7); -fx-border-width: 2px;";
+
+        return "-fx-background-color: rgba(255, 255, 255, 0.2); -fx-text-fill: rgba(100, 70, 50, 0.7); " +
+                "-fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8px; " + "-fx-border-radius: 8px; " + borde;
     }
 
     public static void main(String[] args)
