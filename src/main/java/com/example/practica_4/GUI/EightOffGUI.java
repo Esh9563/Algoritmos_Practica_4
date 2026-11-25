@@ -95,6 +95,13 @@ public class EightOffGUI extends Application
         primaryStage.show();
     }
 
+    private void actualizarTablero()
+    {
+        renderizarFundaciones();
+        renderizarReservas();
+        renderizarTableaus();
+    }
+
     private void renderizarFundaciones()
     {
         panelFundacionesIzquierda.getChildren().clear();
@@ -246,6 +253,7 @@ public class EightOffGUI extends Application
             zonaSeleccionada = zona;
             indiceSeleccionado = indice;
             lblEstado.setText("Carta seleccionada. Elige la casilla de destino.");
+            actualizarTablero();
             return;
         }
 
@@ -254,6 +262,7 @@ public class EightOffGUI extends Application
         {
             limpiarSeleccion();
             lblEstado.setText("Selección cancelada.");
+            actualizarTablero();
             return;
         }
 
@@ -300,6 +309,7 @@ public class EightOffGUI extends Application
         }
 
         limpiarSeleccion();
+        actualizarTablero();
     }
 
     private void limpiarSeleccion()
