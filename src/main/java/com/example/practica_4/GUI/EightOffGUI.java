@@ -86,6 +86,7 @@ public class EightOffGUI extends Application
         raiz.setCenter(contCentro);
 
         renderizarFundaciones();
+        renderizarReservas();
         renderizarTableaus();
 
         Scene escena = new Scene(raiz, 980, 720);
@@ -125,6 +126,36 @@ public class EightOffGUI extends Application
         }
     }
 
+    private void renderizarReservas()
+    {
+        panelReservasArriba.getChildren().clear();
+
+        for (int i = 0; i < 8; i++)
+        {
+            final int idx = i;
+            CartaInglesa c = juego.getReserva(i);
+            Button btn = new Button();
+            btn.setPrefSize(CARTA_ANCHO, CARTA_ALTO);
+
+            boolean seleccionada = (zonaSeleccionada == TipoZona.RESERVA && indiceSeleccionado == idx);
+            boolean esPista = (pistaActual != null &&
+                    pistaActual.getOrigenTipo() == TipoZona.RESERVA &&
+                    pistaActual.getOrigenIndice() == idx);
+
+            if (c == null)
+            {
+                btn.setText("");
+                btn.setStyle(estiloCasillaReservaVacia(seleccionada));
+            }
+            else
+            {
+                btn.setText(formatoTextoCarta(c));
+                btn.setStyle(estiloCarta(c, seleccionada, esPista));
+            }
+
+            panelReservasArriba.getChildren().add(btn);
+        }
+    }
 
     private void renderizarTableaus()
     {
