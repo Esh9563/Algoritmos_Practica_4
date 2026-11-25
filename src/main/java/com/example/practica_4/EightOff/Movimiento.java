@@ -8,6 +8,7 @@ public class Movimiento
     private int origenIndice;
     private int destinoTipo;
     private int destinoIndice;
+    private int cantidad;
     private Carta carta;
 
     public Movimiento(int origenTipo, int origenIndice, int destinoTipo, int destinoIndice, Carta carta)
@@ -17,6 +18,16 @@ public class Movimiento
         this.destinoTipo = destinoTipo;
         this.destinoIndice = destinoIndice;
         this.carta = carta;
+    }
+
+    public Movimiento(int origenTipo, int origenIndice, int destinoTipo, int destinoIndice, Carta carta, int cantidad)
+    {
+        this.origenTipo = origenTipo;
+        this.origenIndice = origenIndice;
+        this.destinoTipo = destinoTipo;
+        this.destinoIndice = destinoIndice;
+        this.carta = carta;
+        this.cantidad = cantidad;
     }
 
     public int getOrigenTipo()
@@ -37,6 +48,11 @@ public class Movimiento
     public int getDestinoIndice()
     {
         return destinoIndice;
+    }
+
+    public int getCantidad()
+    {
+        return cantidad;
     }
 
     public Carta getCarta()
