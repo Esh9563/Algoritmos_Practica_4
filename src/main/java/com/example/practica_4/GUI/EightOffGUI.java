@@ -122,6 +122,7 @@ public class EightOffGUI extends Application
                 btn.setStyle(estiloCarta(cima, false, destinoPista));
             }
 
+            btn.setOnAction(e -> manejarClick(TipoZona.FUNDACION, idx));
             panelFundacionesIzquierda.getChildren().add(btn);
         }
     }
@@ -153,6 +154,7 @@ public class EightOffGUI extends Application
                 btn.setStyle(estiloCarta(c, seleccionada, esPista));
             }
 
+            btn.setOnAction(e -> manejarClick(TipoZona.RESERVA, idx));
             panelReservasArriba.getChildren().add(btn);
         }
     }
@@ -174,6 +176,7 @@ public class EightOffGUI extends Application
                 btnVacio.setPrefSize(CARTA_ANCHO, CARTA_ALTO);
                 boolean seleccionada = (zonaSeleccionada == TipoZona.TABLEAU && indiceSeleccionado == tIdx);
                 btnVacio.setStyle(estiloCasillaReservaVacia(seleccionada));
+                btnVacio.setOnAction(e -> manejarClick(TipoZona.TABLEAU, tIdx));
                 colVisual.getChildren().add(btnVacio);
             }
             else
@@ -200,11 +203,109 @@ public class EightOffGUI extends Application
 
                     btnCarta.setStyle(estiloCarta(carta, seleccionada, esPista));
 
+                    if (esCima)
+                    {
+                        btnCarta.setOnAction(e -> manejarClick(TipoZona.TABLEAU, tIdx));
+                    }
+                    else
+                    {
+                        btnCarta.setDisable(true);
+                    }
                     colVisual.getChildren().add(btnCarta);
                 }
             }
             panelTableausCentro.getChildren().add(colVisual);
         }
+    }
+
+    private void manejarClick(int zona, int indice)
+    {
+        pistaActual = null;
+
+        // Selección del Origen
+        if (zonaSeleccionada == -1)
+        {
+            if (zona == TipoZona.FUNDACION)
+            {
+                lblEstado.setText("Las cartas en fundaciones no se pueden mover.");
+                return;
+            }
+
+            if (zona == TipoZona.TABLEAU && juego.getTableau(indice).estaVacia())
+            {
+                lblEstado.setText("Columna vacía.");
+                return;
+            }
+
+            if (zona == TipoZona.RESERVA && juego.getReserva(indice) == null)
+            {
+                lblEstado.setText("Celda de reserva vacía.");
+                return;
+            }
+
+            zonaSeleccionada = zona;
+            indiceSeleccionado = indice;
+            lblEstado.setText("Carta seleccionada. Elige la casilla de destino.");
+            return;
+        }
+
+        // Si se hace clic en la misma carta, se cancela la selección
+        if (zonaSeleccionada == zona && indiceSeleccionado == indice)
+        {
+            limpiarSeleccion();
+            lblEstado.setText("Selección cancelada.");
+            return;
+        }
+
+        // Ejecutar Movimiento
+        boolean exito = false;
+        if (zonaSeleccionada == TipoZona.TABLEAU)
+        {
+            if (zona == TipoZona.TABLEAU)
+            {
+                exito = juego.moverTableauATableau(indiceSeleccionado, indice);
+            }
+            else if (zona == TipoZona.RESERVA)
+            {
+                exito = juego.moverTableauAReserva(indiceSeleccionado, indice);
+            }
+            else if (zona == TipoZona.FUNDACION)
+            {
+                exito = juego.moverTableauAFundacion(indiceSeleccionado, indice);
+            }
+        }
+        else if (zonaSeleccionada == TipoZona.RESERVA)
+        {
+            if (zona == TipoZona.TABLEAU)
+            {
+                exito = juego.moverReservaATableau(indiceSeleccionado, indice);
+            }
+            else if (zona == TipoZona.FUNDACION)
+            {
+                exito = juego.moverReservaAFundacion(indiceSeleccionado, indice);
+            }
+            else if (zona == TipoZona.RESERVA)
+            {
+                lblEstado.setText("No se pueden mover cartas entre reservas.");
+            }
+        }
+
+        if (exito)
+        {
+            lblEstado.setText("Movimiento correcto.");
+        }
+        else
+        {
+            lblEstado.setText("Movimiento no permitido.");
+        }
+
+        limpiarSeleccion();
+    }
+
+    private void limpiarSeleccion()
+    {
+        zonaSeleccionada = -1;
+        indiceSeleccionado = -1;
     }
 
     private String formatoTextoCarta(CartaInglesa c)
