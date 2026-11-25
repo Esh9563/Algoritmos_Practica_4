@@ -45,17 +45,46 @@ public class EightOffGUI extends Application
         barraAcciones.setPadding(new Insets(0, 0, 10, 0));
 
         Button btnNuevo = new Button("Nuevo Juego");
-        btnNuevo.setStyle("-fx-background-color: rgba(255,255,255,0.85); -fx-border-color: #8d6e63; " +
-                "-fx-border-radius: 4; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12px;");
+        estilizarBotonMenu(btnNuevo);
+        btnNuevo.setOnAction(e -> {
+            juego.iniciarJuego();
+            limpiarSeleccion();
+            pistaActual = null;
+            lblEstado.setText("Nueva partida iniciada.");
+            actualizarTablero();
+        });
 
         Button btnDeshacer = new Button("Deshacer");
-        btnDeshacer.setStyle("-fx-background-color: rgba(255,255,255,0.85); -fx-border-color: #8d6e63; " +
-            "-fx-border-radius: 4; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12px;");
+        estilizarBotonMenu(btnDeshacer);
+        btnDeshacer.setOnAction(e -> {
+            if (juego.deshacer())
+            {
+                limpiarSeleccion();
+                pistaActual = null;
+                lblEstado.setText("Movimiento deshecho.");
+                actualizarTablero();
+            }
+            else
+            {
+                lblEstado.setText("No hay movimientos para deshacer.");
+            }
+        });
 
         Button btnPista = new Button("Pista");
-        btnPista.setStyle("-fx-background-color: rgba(255,255,255,0.85); -fx-border-color: #8d6e63; " +
-                "-fx-border-radius: 4; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12px;");
+        estilizarBotonMenu(btnPista);
         btnPista.setStyle(btnPista.getStyle() + "-fx-background-color: #fff3cd; -fx-font-weight: bold;");
+        btnPista.setOnAction(e -> {
+            pistaActual = juego.obtenerPista();
+            if (pistaActual != null)
+            {
+                lblEstado.setText("Pista activa: Carta resaltada en amarillo, destino en verde");
+                actualizarTablero();
+            }
+            else
+            {
+                lblEstado.setText("No hay pistas disponibles.");
+            }
+        });
 
 
         lblEstado = new Label("Selecciona una carta libre.");
@@ -93,6 +122,12 @@ public class EightOffGUI extends Application
         primaryStage.setTitle("Eight Off Solitaire");
         primaryStage.setScene(escena);
         primaryStage.show();
+    }
+
+    private void estilizarBotonMenu(Button b)
+    {
+        b.setStyle("-fx-background-color: rgba(255,255,255,0.85); -fx-border-color: #8d6e63; " +
+                "-fx-border-radius: 4; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12px;");
     }
 
     private void actualizarTablero()
