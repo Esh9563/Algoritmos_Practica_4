@@ -205,7 +205,8 @@ public class EightOffGUI extends Application
     private void renderizarTableaus()
     {
         panelTableausCentro.getChildren().clear();
-        for (int col = 0; col < 8; col++) {
+        for (int col = 0; col < 8; col++)
+        {
             final int tIdx = col;
             VBox colVisual = new VBox(-75);
             colVisual.setAlignment(Pos.TOP_CENTER);
@@ -213,12 +214,24 @@ public class EightOffGUI extends Application
 
             ListaSimple<CartaInglesa> columna = juego.getTableau(col);
 
-            if (columna.estaVacia() || columna.getTamano() == 0)
+            if (columna.estaVacia())
             {
                 Button btnVacio = new Button("");
                 btnVacio.setPrefSize(CARTA_ANCHO, CARTA_ALTO);
                 boolean seleccionada = (zonaSeleccionada == TipoZona.TABLEAU && indiceSeleccionado == tIdx);
-                btnVacio.setStyle(estiloCasillaReservaVacia(seleccionada));
+                boolean esDestino = (pistaActual != null && pistaActual.getDestinoTipo() == TipoZona.TABLEAU &&
+                        pistaActual.getDestinoIndice() == tIdx);
+
+                if (esDestino)
+                {
+                    btnVacio.setStyle("-fx-background-color: rgba(255,255,255,0.08); -fx-background-radius: 8px; " +
+                            "-fx-border-radius: 8px; -fx-border-color: #4caf50; -fx-border-width: 3.5px;");
+                }
+                else
+                {
+                    btnVacio.setStyle(estiloCasillaReservaVacia(seleccionada));
+                }
+
                 btnVacio.setOnAction(e -> manejarClick(TipoZona.TABLEAU, tIdx));
                 colVisual.getChildren().add(btnVacio);
             }
@@ -227,7 +240,8 @@ public class EightOffGUI extends Application
                 int total = columna.getTamano();
                 int movibles = juego.cartasMovibles(tIdx);
 
-                for (int pos = 0; pos < total; pos++) {
+                for (int pos = 0; pos < total; pos++)
+                {
                     CartaInglesa carta = columna.obtener(pos);
                     if (carta == null) continue;
 
@@ -247,11 +261,18 @@ public class EightOffGUI extends Application
                             pistaActual.getOrigenTipo() == TipoZona.TABLEAU &&
                             pistaActual.getOrigenIndice() == tIdx);
 
-                    btnCarta.setStyle(estiloCarta(carta, seleccionada, esPista));
+                    boolean esDestino = (esCima && pistaActual != null &&
+                            pistaActual.getDestinoTipo() == TipoZona.TABLEAU &&
+                            pistaActual.getDestinoIndice() == tIdx);
 
-                    if (enSecuencia) {
+                    btnCarta.setStyle(estiloCarta(carta, seleccionada, esPista, esDestino));
+
+                    if (enSecuencia)
+                    {
                         btnCarta.setOnAction(e -> manejarClick(TipoZona.TABLEAU, tIdx, cantidad));
-                    } else {
+                    }
+                    else
+                    {
                         btnCarta.setDisable(true);
                     }
                     colVisual.getChildren().add(btnCarta);
@@ -395,6 +416,11 @@ public class EightOffGUI extends Application
 
     private String estiloCarta(CartaInglesa c, boolean seleccionada, boolean esPista)
     {
+        return estiloCarta(c, seleccionada, esPista, false);
+    }
+
+    private String estiloCarta(CartaInglesa c, boolean seleccionada, boolean esPista, boolean esDestino)
+    {
         String colorTexto = c.getColor().equalsIgnoreCase("rojo") ? "#d32f2f" : "#1a1a1a";
         String borde = "-fx-border-color: #8c8c8c; -fx-border-width: 1.5px;";
 
@@ -404,12 +430,18 @@ public class EightOffGUI extends Application
         }
         else if (esPista)
         {
-            borde = "-fx-border-color: #ffeb3b; -fx-border-width: 3.5px;"; // Resaltado amarillo pista
+            borde = "-fx-border-color: #ffeb3b; -fx-border-width: 3.5px;"; // amarillo: origen de la pista
+        }
+        else if (esDestino)
+        {
+            borde = "-fx-border-color: #4caf50; -fx-border-width: 3.5px;"; // verde: destino de la pista
         }
 
-        return "-fx-opacity: 1; -fx-padding: 6 8 6 8; " + "-fx-background-color: #ffffff; -fx-text-fill: "
-                + colorTexto + "; " + "-fx-font-weight: bold; -fx-font-size: 20px; -fx-background-radius: 8px; " +
-                "-fx-border-radius: 8px; " + borde + "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 3, 0, 1, 2);";
+        return "-fx-opacity: 1; -fx-padding: 6 8 6 8; " +
+                "-fx-background-color: #ffffff; -fx-text-fill: " + colorTexto + "; " +
+                "-fx-font-weight: bold; -fx-font-size: 20px; -fx-background-radius: 8px; " +
+                "-fx-border-radius: 8px; " + borde +
+                "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 3, 0, 1, 2);";
     }
 
     private String estiloCasillaReservaVacia(boolean seleccionada)
