@@ -72,25 +72,7 @@ public class EightOffGame
 
     public boolean moverTableauATableau(int origen, int destino)
     {
-        CartaInglesa carta = tableaus[origen].getUltimo();
-
-        if (tableaus[destino].estaVacia())
-        {
-            tableaus[origen].eliminaFinal();
-            tableaus[destino].insertaFin(carta);
-            historial.insertaFin(new Movimiento(TipoZona.TABLEAU, origen, TipoZona.TABLEAU, destino, carta));
-            return true;
-        }
-
-        CartaInglesa destinoCarta = tableaus[destino].getUltimo();
-        if (destinoCarta.tieneElMismoPalo(carta.getPalo()) && destinoCarta.getValorBajo() == carta.getValorBajo() + 1)
-        {
-            tableaus[origen].eliminaFinal();
-            tableaus[destino].insertaFin(carta);
-            historial.insertaFin(new Movimiento(TipoZona.TABLEAU, origen, TipoZona.TABLEAU, destino, carta));
-            return true;
-        }
-        return false;
+        return moverSecuencia(origen, destino, 1);
     }
 
     public boolean moverTableauAReserva(int tIdx, int rIdx)
@@ -207,6 +189,39 @@ public class EightOffGame
         return libres;
     }
 
+    public boolean moverSecuencia(int origen, int destino, int cantidad)
+    {
+        if (origen == destino || cantidad < 1 || cantidad > cartasMovibles(origen))
+        {
+            return false;
+        }
+
+        // Carta de la base del grupo: es la que se apoya sobre el destino
+        CartaInglesa base = tableaus[origen].obtener(tableaus[origen].getTamano() - cantidad);
+
+        if (!tableaus[destino].estaVacia())
+        {
+            CartaInglesa dest = tableaus[destino].getUltimo();
+
+            if (!(dest.tieneElMismoPalo(base.getPalo()) && dest.getValorBajo() == base.getValorBajo() + 1))
+            {
+                return false;
+            }
+        }
+
+        CartaInglesa[] temp = new CartaInglesa[cantidad];
+        for (int i = 0; i < cantidad; i++)
+        {
+            temp[i] = tableaus[origen].eliminaFinal();   // sale primero la de arriba
+        }
+        for (int i = cantidad - 1; i >= 0; i--)
+        {
+            tableaus[destino].insertaFin(temp[i]);       // se reinsertan en el mismo orden
+        }
+
+        historial.insertaFin(new Movimiento(TipoZona.TABLEAU, origen, TipoZona.TABLEAU, destino, base, cantidad));
+        return true;
+    }
 
     public boolean deshacer()
     {
@@ -216,6 +231,23 @@ public class EightOffGame
         }
 
         Movimiento mov = historial.eliminaFinal();
+        int n = mov.getCantidad();
+
+        // Movimiento de varias cartas entre tableaus
+        if (n > 1)
+        {
+            CartaInglesa[] temp = new CartaInglesa[n];
+            for (int i = 0; i < n; i++)
+            {
+                temp[i] = tableaus[mov.getDestinoIndice()].eliminaFinal();
+            }
+            for (int i = n - 1; i >= 0; i--)
+            {
+                tableaus[mov.getOrigenIndice()].insertaFin(temp[i]);
+            }
+            return true;
+        }
+
         CartaInglesa carta = (CartaInglesa) mov.getCarta();
 
         // 1. Quitar de destino
