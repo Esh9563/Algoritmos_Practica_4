@@ -10,6 +10,7 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
@@ -136,6 +137,7 @@ public class EightOffGUI extends Application
         renderizarFundaciones();
         renderizarReservas();
         renderizarTableaus();
+        validarEstadoFinJuego();
     }
 
     private void renderizarFundaciones()
@@ -387,6 +389,28 @@ public class EightOffGUI extends Application
         zonaSeleccionada = -1;
         indiceSeleccionado = -1;
         cantidadSeleccionada = 1;
+    }
+
+    private void validarEstadoFinJuego()
+    {
+        if (juego.esVictoria())
+        {
+            mostrarMensaje("¡Victoria!", "¡Felicidades! Completaste todas las fundaciones.");
+            lblEstado.setText("¡Partida Ganada!");
+        }
+        else if (!juego.hayMovimientosDisponibles())
+        {
+            mostrarMensaje("Partida Bloqueada", "No hay más movimientos legales disponibles.");
+            lblEstado.setText("Fin del juego: Bloqueado.");
+        }
+    }
+
+    private void mostrarMensaje(String titulo, String contenido) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(contenido);
+        alert.showAndWait();
     }
 
     private String formatoTextoCarta(CartaInglesa c)
