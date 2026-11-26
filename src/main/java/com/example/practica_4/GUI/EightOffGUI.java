@@ -21,6 +21,7 @@ public class EightOffGUI extends Application
 
     private int zonaSeleccionada = -1;
     private int indiceSeleccionado = -1;
+    private int cantidadSeleccionada = 1;
 
     private VBox panelFundacionesIzquierda;
     private HBox panelReservasArriba;
@@ -224,33 +225,33 @@ public class EightOffGUI extends Application
             else
             {
                 int total = columna.getTamano();
-                for (int pos = 0; pos < total; pos++)
-                {
-                    CartaInglesa carta = columna.obtener(pos);
-                    if (carta == null)
-                    {
-                        continue;
-                    }
+                int movibles = juego.cartasMovibles(tIdx);
 
+                for (int pos = 0; pos < total; pos++) {
+                    CartaInglesa carta = columna.obtener(pos);
+                    if (carta == null) continue;
+
+                    int cantidad = total - pos;
                     boolean esCima = (pos == total - 1);
+                    boolean enSecuencia = (cantidad <= movibles);
 
                     Button btnCarta = new Button(formatoTextoCarta(carta));
                     btnCarta.setPrefSize(CARTA_ANCHO, CARTA_ALTO);
                     btnCarta.setMinSize(CARTA_ANCHO, CARTA_ALTO);
+                    btnCarta.setAlignment(Pos.TOP_LEFT);
 
-                    boolean seleccionada = (esCima && zonaSeleccionada == TipoZona.TABLEAU && indiceSeleccionado == tIdx);
+                    boolean seleccionada = (zonaSeleccionada == TipoZona.TABLEAU
+                            && indiceSeleccionado == tIdx
+                            && cantidad <= cantidadSeleccionada);
                     boolean esPista = (esCima && pistaActual != null &&
                             pistaActual.getOrigenTipo() == TipoZona.TABLEAU &&
                             pistaActual.getOrigenIndice() == tIdx);
 
                     btnCarta.setStyle(estiloCarta(carta, seleccionada, esPista));
 
-                    if (esCima)
-                    {
-                        btnCarta.setOnAction(e -> manejarClick(TipoZona.TABLEAU, tIdx));
-                    }
-                    else
-                    {
+                    if (enSecuencia) {
+                        btnCarta.setOnAction(e -> manejarClick(TipoZona.TABLEAU, tIdx, cantidad));
+                    } else {
                         btnCarta.setDisable(true);
                     }
                     colVisual.getChildren().add(btnCarta);
@@ -261,6 +262,11 @@ public class EightOffGUI extends Application
     }
 
     private void manejarClick(int zona, int indice)
+    {
+        manejarClick(zona, indice, 1);
+    }
+
+    private void manejarClick(int zona, int indice, int cantidad)
     {
         pistaActual = null;
 
@@ -287,27 +293,43 @@ public class EightOffGUI extends Application
 
             zonaSeleccionada = zona;
             indiceSeleccionado = indice;
-            lblEstado.setText("Carta seleccionada. Elige la casilla de destino.");
+            cantidadSeleccionada = cantidad;
+            lblEstado.setText(cantidad > 1 ? "Seleccionadas " + cantidad + " cartas. Elige la columna de destino."
+                    : "Carta seleccionada. Elige la casilla de destino.");
             actualizarTablero();
             return;
         }
 
-        // Si se hace clic en la misma carta, se cancela la selección
         if (zonaSeleccionada == zona && indiceSeleccionado == indice)
         {
-            limpiarSeleccion();
-            lblEstado.setText("Selección cancelada.");
+            if (zona == TipoZona.TABLEAU && cantidad != cantidadSeleccionada)
+            {
+                cantidadSeleccionada = cantidad;
+                lblEstado.setText(cantidad > 1 ? "Seleccionadas " + cantidad + " cartas. Elige la columna de destino."
+                        : "Carta seleccionada. Elige la casilla de destino.");
+            }
+            else
+            {
+                limpiarSeleccion();
+                lblEstado.setText("Selección cancelada.");
+            }
             actualizarTablero();
             return;
         }
 
-        // Ejecutar Movimiento
+        // Ejecutar movimiento
         boolean exito = false;
+        String error = "Movimiento no permitido.";
+
         if (zonaSeleccionada == TipoZona.TABLEAU)
         {
             if (zona == TipoZona.TABLEAU)
             {
-                exito = juego.moverTableauATableau(indiceSeleccionado, indice);
+                exito = juego.moverSecuencia(indiceSeleccionado, indice, cantidadSeleccionada);
+            }
+            else if (cantidadSeleccionada > 1)
+            {
+                error = "Solo puedes mover una carta a reservas o fundaciones.";
             }
             else if (zona == TipoZona.RESERVA)
             {
@@ -328,21 +350,13 @@ public class EightOffGUI extends Application
             {
                 exito = juego.moverReservaAFundacion(indiceSeleccionado, indice);
             }
-            else if (zona == TipoZona.RESERVA)
+            else
             {
-                lblEstado.setText("No se pueden mover cartas entre reservas.");
+                error = "No se pueden mover cartas entre reservas.";
             }
         }
 
-        if (exito)
-        {
-            lblEstado.setText("Movimiento correcto.");
-        }
-        else
-        {
-            lblEstado.setText("Movimiento no permitido.");
-        }
-
+        lblEstado.setText(exito ? "Movimiento correcto." : error);
         limpiarSeleccion();
         actualizarTablero();
     }
@@ -351,6 +365,7 @@ public class EightOffGUI extends Application
     {
         zonaSeleccionada = -1;
         indiceSeleccionado = -1;
+        cantidadSeleccionada = 1;
     }
 
     private String formatoTextoCarta(CartaInglesa c)
